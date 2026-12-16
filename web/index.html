@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="Sun-Panel on EdgeOne Makers" />
+  <title>Sun-Panel · EdgeOne</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <main class="shell">
+      <header class="topbar"><div class="brand"><span class="brand-mark">S</span><div><strong>Sun-Panel</strong><small>EDGEONE EDITION</small></div></div><div class="top-actions"><span id="user-label" class="user-label"></span><button id="logout" class="quiet hidden">退出登录</button></div></header>
+      <section id="login-view" class="login-wrap">
+        <div class="login-card"><div class="login-mark">S</div><p class="eyebrow">PERSONAL START PAGE</p><h1>欢迎回来</h1><p class="muted">登录以管理你的导航面板</p>
+          <form id="login-form"><label>用户名<input id="username" autocomplete="username" value="admin" required /></label><label>密码<input id="password" type="password" autocomplete="current-password" placeholder="输入管理员密码" required /></label><button class="primary wide" type="submit">登录面板</button><p id="login-error" class="error"></p></form>
+          <p class="hint">首次登录：admin / 12345678，请立即修改密码。</p></div>
+      </section>
+      <section id="panel-view" class="hidden">
+        <div class="welcome"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>把常用网站，放在一起。</h1><p class="muted">简洁、快速、属于你自己的导航面板。</p></div><div class="welcome-actions"><button id="add-group" class="secondary">＋ 新建分组</button><button id="add-item" class="primary">＋ 添加网站</button></div></div>
+        <div id="groups" class="groups"></div>
+        <footer>Sun-Panel-Edgeone · Hono · Makers PostgreSQL · Blob</footer>
+      </section>
+    </main>
+    <dialog id="item-dialog" class="dialog"><form id="item-form" method="dialog"><div class="dialog-head"><div><p class="eyebrow">BOOKMARK</p><h2 id="item-dialog-title">添加网站</h2></div><button class="icon-button" value="cancel" aria-label="关闭">×</button></div><input type="hidden" id="item-id"/><label>网站名称<input id="item-title" maxlength="120" required placeholder="例如：GitHub"/></label><label>网站地址<input id="item-url" type="url" required placeholder="https://github.com"/></label><label>图标地址（可选）<input id="item-icon" type="url" placeholder="https://example.com/favicon.ico"/></label><label>所属分组<select id="item-group"></select></label><label>备注<input id="item-description" maxlength="300" placeholder="简短描述"/></label><div class="dialog-actions"><button value="cancel" class="secondary">取消</button><button id="item-save" type="submit" class="primary">保存</button></div></form></dialog>
+    <dialog id="group-dialog" class="dialog"><form id="group-form" method="dialog"><div class="dialog-head"><div><p class="eyebrow">COLLECTION</p><h2>新建分组</h2></div><button class="icon-button" value="cancel" aria-label="关闭">×</button></div><label>分组名称<input id="group-title" maxlength="80" required placeholder="例如：开发工具"/></label><label>描述<input id="group-description" maxlength="300" placeholder="这个分组放些什么？"/></label><div class="dialog-actions"><button value="cancel" class="secondary">取消</button><button type="submit" class="primary">创建分组</button></div></form></dialog>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

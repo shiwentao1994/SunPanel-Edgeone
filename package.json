@@ -1,0 +1,27 @@
+{
+  "name": "sunpanel-edgeone",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sun-Panel community port for EdgeOne Makers (Hono + Makers PostgreSQL + Blob)",
+  "engines": { "node": ">=20.18.0" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "vite --host 0.0.0.0",
+    "edge:dev": "edgeone makers dev",
+    "edge:deploy": "edgeone makers deploy",
+    "test": "node --test",
+    "check": "node --check src/app.js && node --check src/auth.js && node --check src/db.js && node --check src/files.js && node --check cloud-functions/api/'[[default]].js' && node --check cloud-functions/uploads/'[[default]].js' && node --check web/app.js && node --check scripts/build.mjs && node --test"
+  },
+  "dependencies": {
+    "@edgeone/makers-pg": "^0.0.2",
+    "@edgeone/pages-blob": "^0.0.18",
+    "blueimp-md5": "^2.19.0",
+    "hono": "^4.11.0",
+    "jose": "^6.1.0"
+  },
+  "devDependencies": {
+    "edgeone": "^1.7.9",
+    "vite": "^7.2.0"
+  }
+}
