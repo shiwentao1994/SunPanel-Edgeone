@@ -50,12 +50,12 @@ export async function verifyPassword(password, stored, pepper = '') {
 }
 
 export function resolvePasswordIterations(value) {
-  const parsed = Number(value ?? 5000)
-  if (!Number.isFinite(parsed) || parsed <= 0) return 5000
-  return Math.min(1_000_000, Math.max(1000, Math.floor(parsed)))
+  const parsed = Number(value ?? 600000)
+  if (!Number.isFinite(parsed) || parsed <= 0) return 600000
+  return Math.min(1_000_000, Math.max(600_000, Math.floor(parsed)))
 }
 
-export async function hashPassword(password, pepper, iterations = 5000) {
+export async function hashPassword(password, pepper, iterations = 600000) {
   if (!pepper) return tripleMd5(password)
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const hash = await derivePassword(password, pepper, salt, iterations)

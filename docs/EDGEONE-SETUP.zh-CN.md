@@ -57,7 +57,7 @@
 |---|---|
 | `JWT_SECRET` | 你生成的随机长密钥 |
 | `PASSWORD_PEPPER` | 你生成并妥善保存的随机长密钥 |
-| `PASSWORD_PBKDF2_ITERATIONS` | 可选；不填使用代码默认值 5000 |
+| `PASSWORD_PBKDF2_ITERATIONS` | 可选；默认 600000，最低值 600000 |
 
 `MY_PG_URL` 和 `MY_PG_SECRET_KEY` 应由上一步数据库绑定自动提供，不要自行填入占位值。如果控制台将 Preview 和 Production 环境变量分开管理，Preview 也要配置对应变量；测试环境不要误用另一套数据库密钥。
 

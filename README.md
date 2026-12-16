@@ -63,7 +63,7 @@ edgeone makers dev
 | `MY_PG_SECRET_KEY` | 是 | PostgreSQL 服务端私钥，绝不能暴露给浏览器 |
 | `JWT_SECRET` | 是 | 建议使用至少 32 字符随机密钥 |
 | `PASSWORD_PEPPER` | 是 | 密码修改必须配置；迁移已有 PBKDF2 哈希时必须原样保留旧 Pepper |
-| `PASSWORD_PBKDF2_ITERATIONS` | 否 | PBKDF2 迭代次数，默认 5000，范围 1000–1000000；变更后旧哈希仍可验证 |
+| `PASSWORD_PBKDF2_ITERATIONS` | 否 | PBKDF2 迭代次数，默认及最低 600000，最高 1000000；旧哈希按其自身记录的轮数验证，不受此设置影响 |
 
 `JWT_SECRET` 可以通过 `openssl rand -base64 48` 生成。若要迁移原 Cloudflare 实例中 PBKDF2 格式的密码，必须把原来的 `PASSWORD_PEPPER` 一并原样设置；否则管理员无法登录。旧版三重 MD5 哈希无需 Pepper 即可验证，登录成功后在配置 Pepper 时自动升级为 PBKDF2。
 
