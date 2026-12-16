@@ -62,14 +62,14 @@ edgeone makers dev
 | `MY_PG_URL` | 是 | PostgreSQL 绑定自动提供 |
 | `MY_PG_SECRET_KEY` | 是 | PostgreSQL 服务端私钥，绝不能暴露给浏览器 |
 | `JWT_SECRET` | 是 | 建议使用至少 32 字符随机密钥 |
-| `PASSWORD_PEPPER` | 建议 | 与已有 PBKDF2 哈希匹配；已有哈希使用该 Pepper 时必须原样保留 |
+| `PASSWORD_PEPPER` | 是 | 密码修改必须配置；迁移已有 PBKDF2 哈希时必须原样保留旧 Pepper |
 | `PASSWORD_PBKDF2_ITERATIONS` | 否 | PBKDF2 迭代次数，默认 5000，范围 1000–1000000；变更后旧哈希仍可验证 |
 
 `JWT_SECRET` 可以通过 `openssl rand -base64 48` 生成。若要迁移原 Cloudflare 实例中 PBKDF2 格式的密码，必须把原来的 `PASSWORD_PEPPER` 一并原样设置；否则管理员无法登录。旧版三重 MD5 哈希无需 Pepper 即可验证，登录成功后在配置 Pepper 时自动升级为 PBKDF2。
 
 ## 部署
 
-连接 Git 仓库到 EdgeOne Makers，构建命令 `npm run build`，输出目录 `dist`。或登录后执行：
+推荐从 EdgeOne Makers 网页控制台导入 GitHub 仓库，完整的点击路径、PostgreSQL 建库与 SQL 初始化、数据库绑定、环境变量、构建参数和首次登录验证见 [`docs/EDGEONE-SETUP.zh-CN.md`](./docs/EDGEONE-SETUP.zh-CN.md)。构建命令为 `npm run build`，输出目录 `dist`，项目根目录为仓库根目录。也可以使用 EdgeOne CLI：
 
 ```bash
 edgeone makers deploy
@@ -120,8 +120,9 @@ npm run build
 ## 安全提示
 
 - 这是个人单管理员面板。不要公开 `MY_PG_SECRET_KEY`。
-- 默认账号 `admin / 12345678`，第一次登录后立即修改。
-- 建议启用 `PASSWORD_PEPPER`，并可靠备份；已有 PBKDF2 密码哈希与 Pepper 强绑定。
+- 默认账号 `admin / 12345678`。首次登录后必须通过顶栏「修改密码」更换；修改时需输入当前密码，新密码长度为 8–128 个字符，修改成功会吊销旧会话并要求重新登录。
+- `PASSWORD_PEPPER` 必须在服务端环境变量中配置，密码修改接口会在缺少该值时拒绝操作。迁移旧 PBKDF2 哈希时必须使用原 Pepper。登录响应不再向 JSON 暴露 JWT，只通过 HttpOnly Cookie 建立会话。
+- 将 `PASSWORD_PEPPER` 作为长期密钥备份；已有 PBKDF2 密码哈希与 Pepper 强绑定，丢失后无法验证原密码。
 - 自定义 JS/CSS（后续迁移该功能时）具备页面脚本执行能力，只应填写可信代码。
 - 文件上传类型采用白名单；如增加类型，必须同步审查 MIME、下载响应头及 SVG 安全策略。
 

@@ -13,8 +13,8 @@ function toast(message) {
   const node = $('toast'); node.textContent = message; node.classList.add('show')
   clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 2400)
 }
-function showLogin() { $('login-view').classList.remove('hidden'); $('panel-view').classList.add('hidden'); $('logout').classList.add('hidden'); $('user-label').textContent = '' }
-function showPanel() { $('login-view').classList.add('hidden'); $('panel-view').classList.remove('hidden'); $('logout').classList.remove('hidden'); $('user-label').textContent = state.user?.name || '管理员' }
+function showLogin() { $('login-view').classList.remove('hidden'); $('panel-view').classList.add('hidden'); $('logout').classList.add('hidden'); $('change-password').classList.add('hidden'); $('user-label').textContent = '' }
+function showPanel() { $('login-view').classList.add('hidden'); $('panel-view').classList.remove('hidden'); $('logout').classList.remove('hidden'); $('change-password').classList.remove('hidden'); $('user-label').textContent = state.user?.name || '管理员' }
 async function refresh() {
   const data = await api('/panel/itemIconGroup/getListWithItems')
   state.groups = data.list || []
@@ -76,6 +76,42 @@ $('login-form').addEventListener('submit', async (event) => {
   } catch (error) { $('login-error').textContent = error.message }
 })
 $('logout').onclick = async () => { try { await api('/logout') } catch {} state.user = null; state.groups = []; showLogin() }
+$('change-password').onclick = () => {
+  $('password-change-error').textContent = ''
+  $('current-password').value = ''
+  $('new-password').value = ''
+  $('confirm-password').value = ''
+  $('password-dialog').showModal()
+}
+$('change-password-form').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const currentPassword = $('current-password').value
+  const newPassword = $('new-password').value
+  const confirmPassword = $('confirm-password').value
+  const errorNode = $('password-change-error')
+  errorNode.textContent = ''
+  if (newPassword.length < 8 || newPassword.length > 128) {
+    errorNode.textContent = '新密码必须为 8–128 个字符'
+    return
+  }
+  if (newPassword !== confirmPassword) {
+    errorNode.textContent = '两次输入的新密码不一致'
+    return
+  }
+  try {
+    await api('/system/user/changePassword', { currentPassword, newPassword })
+    const loginName = state.user?.username || $('username').value.trim() || 'admin'
+    $('password-dialog').close()
+    $('username').value = loginName
+    $('password').value = ''
+    state.user = null
+    state.groups = []
+    showLogin()
+    toast('密码已修改，请使用新密码重新登录')
+  } catch (error) {
+    errorNode.textContent = error.message
+  }
+})
 $('add-group').onclick = () => { $('group-title').value = ''; $('group-description').value = ''; $('group-dialog').showModal() }
 $('add-item').onclick = () => openItemDialog(state.groups[0]?.id)
 $('group-form').addEventListener('submit', async (event) => {

@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { getDb, getSetting, query, setSetting } from './db.js'
-import { clearSessionCookie, csrfGuard, hashPassword, loginWithPassword, readSession, requireSession, resolvePasswordIterations, setSessionCookie, signSession } from './auth.js'
+import { changeAdminPassword, clearSessionCookie, csrfGuard, loginWithPassword, readSession, requireSession, setSessionCookie, signSession, verifyPassword } from './auth.js'
 import { completeUpload, createUploadUrl, deleteFiles, listFiles, uploadInline } from './files.js'
 
 export const app = new Hono()
@@ -71,7 +71,7 @@ app.post('/api/login', bodyLimit(64 * 1024), async c => {
   const token = await signSession(c.env, epoch)
   const headers = new Headers()
   setSessionCookie(headers, token)
-  return new Response(JSON.stringify({ code: 0, msg: 'success', data: { token, user: { id: 1, username, name: (await getSetting(result.db, 'admin_name')) || username, role: 1 } } }), { headers: { ...Object.fromEntries(headers), 'Content-Type': 'application/json' } })
+  return new Response(JSON.stringify({ code: 0, msg: 'success', data: { user: { id: 1, username, name: (await getSetting(result.db, 'admin_name')) || username, role: 1 } } }), { headers: { ...Object.fromEntries(headers), 'Content-Type': 'application/json' } })
 })
 
 app.post('/api/logout', guardWrite, async c => {
@@ -232,18 +232,31 @@ app.post('/api/system/user/getInfo', guardWrite, async c => {
   const [name, headImage, username] = await Promise.all([getSetting(db, 'admin_name'), getSetting(db, 'admin_head_image'), getSetting(db, 'admin_username')])
   return success(c, { userId: 1, id: 1, user: { id: 1, username: username || 'admin', name: name || 'admin', headImage: headImage || '', role: 1 }, headImage: headImage || '', name: name || 'admin', role: 1 })
 })
+app.post('/api/system/user/changePassword', guardWrite, bodyLimit(64 * 1024), async c => {
+  const body = await c.req.json().catch(() => null)
+  const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : ''
+  const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : ''
+  if (!currentPassword || currentPassword.length > 128 || newPassword.length < 8 || newPassword.length > 128)
+    return error(c, 1400, '密码长度无效：新密码必须为 8–128 个字符')
+  if (currentPassword === newPassword) return error(c, 1400, '新密码不能与当前密码相同')
+  const pepper = c.env.PASSWORD_PEPPER?.trim()
+  if (!pepper) return error(c, 1403, '服务端尚未配置 PASSWORD_PEPPER，请先在 EdgeOne 环境变量中配置', 503)
+  const db = getDb(c.env)
+  const storedPassword = (await getSetting(db, 'admin_password')) || '579646aad11fae4dd295812fb4526245'
+  const check = await verifyPassword(currentPassword, storedPassword, pepper)
+  if (!check.ok) return error(c, 1001, '当前密码不正确', 401)
+  await changeAdminPassword(c.env, newPassword)
+  const headers = new Headers()
+  clearSessionCookie(headers)
+  return new Response(JSON.stringify({ code: 0, msg: 'success', data: null }), { headers: { ...Object.fromEntries(headers), 'Content-Type': 'application/json' } })
+})
+
 app.post('/api/system/user/setInfo', guardWrite, async c => {
   const body = await c.req.json().catch(() => null)
   if (!body) return error(c, 1400, '参数无效')
   const db = getDb(c.env)
   if (typeof body.name === 'string') await setSetting(db, 'admin_name', body.name.slice(0, 80))
   if (typeof body.headImage === 'string') await setSetting(db, 'admin_head_image', body.headImage.slice(0, 2048))
-  if (typeof body.password === 'string' && body.password.length >= 8) {
-    const pepper = c.env.PASSWORD_PEPPER || ''
-    await setSetting(db, 'admin_password', await hashPassword(body.password, pepper, resolvePasswordIterations(c.env.PASSWORD_PBKDF2_ITERATIONS)))
-    const epoch = Number((await getSetting(db, 'auth_epoch')) || '1') + 1
-    await setSetting(db, 'auth_epoch', epoch)
-  }
   return success(c)
 })
 app.post('/api/system/setting/getCustomCode', guardWrite, async c => {
